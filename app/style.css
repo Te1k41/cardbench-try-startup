@@ -1,45 +1,103 @@
-body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 960px; padding: 16px; color: #222; background: #fafaf7; }
-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-h1 { font-size: 1.3rem; }
-h2 { font-size: 1rem; margin: 20px 0 8px; }
-button { font: inherit; padding: 5px 12px; border: 1px solid #888; border-radius: 6px; background: #fff; cursor: pointer; }
-button[aria-current="page"] { background: #222; color: #fff; }
+/* The screens. The card itself is in card.css. */
+* { box-sizing: border-box; }
 [hidden] { display: none !important; }
-#message { min-height: 1.4em; color: #8a3b00; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.zone { display: flex; flex-wrap: wrap; gap: 10px; min-height: 40px; padding: 10px; border: 1px dashed #bbb; border-radius: 8px; }
-.card { width: 180px; min-height: 190px; display: flex; flex-direction: column; padding: 10px; border: 1px solid #555; border-radius: 10px; background: #fff; overflow-wrap: anywhere; }
-.card h3 { font-size: 1rem; margin: 0 0 6px; }
-.card p { flex: 1; margin: 0; white-space: pre-wrap; font-size: 0.9rem; }
-.moves { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.moves button { flex: 1 0 auto; font-size: 0.85rem; padding: 5px 7px; white-space: nowrap; }
-textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 6px 0; padding: 8px; }
-#earlier button { font-size: 0.75rem; }
-#list, #removed, #earlier { list-style: none; padding: 0; }
-#list li, #removed li, #earlier li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
-#list span, #removed span, #earlier span { flex: 1; }
-.edit label { display: block; font-size: 0.8rem; }
-.edit input, .edit textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 2px 0 6px; padding: 4px; }
-.edit textarea { min-height: 52px; }
-.edit button, #list button { font-size: 0.85rem; padding: 3px 9px; }
-.old { font-size: 0.75rem; border-top: 1px solid #ddd; margin-top: 6px; padding-top: 4px; }
-.old span { display: block; }
-#list li .edit { flex: 1; }
-.card p.note, #list .note { background: #fff3bf; border-radius: 4px; padding: 3px 6px; margin: 6px 0 0; font-size: 0.8rem; white-space: pre-wrap; }
-#list .note { margin: 0; max-width: 260px; }
-button.main { background: #222; border-color: #222; color: #fff; }
-.status { position: sticky; top: 0; background: #fafaf7; padding: 6px 0; margin: 4px 0; min-height: 34px; z-index: 1; }
-.zone:empty::before { content: attr(data-hint); color: #777; font-size: 0.85rem; align-self: center; }
-.card.open { width: 260px; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; }
-.edit small { display: block; color: #555; }
-.row small { display: inline; }
-.edit details { font-size: 0.8rem; margin: 6px 0; }
-.edit button.remove { display: block; margin-top: 16px; color: #8a1f00; border-color: #8a1f00; }
-code { background: #eee; padding: 0 4px; border-radius: 3px; }
-.card p.note { flex: none; }
-.hand-bar { margin: 20px 0 8px; }
-.hand-bar h2 { margin: 0 8px 0 0; }
-.card small.who { align-self: flex-start; background: #222; color: #fff; border-radius: 4px; padding: 0 6px; margin-bottom: 6px; font-size: 0.75rem; }
-/* An empty message bar must not cover cards while scrolling. */
-.status:has(#message:empty) { position: static; }
+body { margin: 0; font: 15px/1.45 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; color: #1f2333; background: #f3f4f8; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 10px 28px; color: #fff; background: linear-gradient(100deg, #1e1b4b, #4338ca); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { width: 34px; height: 34px; }
+h1 { margin: 0; font: 700 22px Constantia, Cambria, Georgia, serif; }
+h2 { margin: 0 0 12px; font: 700 20px Constantia, Cambria, Georgia, serif; }
+nav { display: flex; gap: 4px; }
+nav a { padding: 7px 14px; border-radius: 999px; color: #e0e7ff; text-decoration: none; }
+nav a:hover { background: rgba(255, 255, 255, 0.12); }
+nav a[data-here] { color: #1e1b4b; background: #fff; font-weight: 600; }
+#status { margin: 0 0 0 auto; font-size: 13px; color: #c7d2fe; }
+#status.bad { padding: 6px 12px; border-radius: 8px; color: #fff; background: #b91c1c; font-weight: 600; }
+main { max-width: 1320px; margin: 0 auto; padding: 22px 28px; }
+main > section { display: none; }
+main > section.shown { display: block; }
+.columns { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(300px, 1.3fr) 340px; gap: 20px; align-items: start; }
+.panel { padding: 18px; border: 1px solid #e3e5ee; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(30, 27, 75, 0.07); }
+.narrow { max-width: 620px; margin: 0 auto; }
+label, .field { display: block; margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #4b5068; }
+.hint { font-size: 13px; color: #6b7088; }
+input:not([type=file]), select, textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #cfd3e0; border-radius: 8px; font: inherit; font-weight: 400; color: #1f2333; background: #fff; }
+textarea { resize: vertical; }
+input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #818cf8; outline-offset: 1px; }
+button, ::file-selector-button { padding: 8px 14px; border: 1px solid #cfd3e0; border-radius: 8px; font: inherit; color: #1f2333; background: #fff; cursor: pointer; }
+button:hover:enabled { border-color: #4338ca; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { border-color: #4338ca; color: #fff; background: #4338ca; font-weight: 600; }
+button.danger { margin-top: 6px; border-color: transparent; color: #b91c1c; }
+fieldset { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #e3e5ee; border-radius: 10px; }
+legend { font-size: 13px; font-weight: 600; color: #4b5068; }
+fieldset p { display: flex; gap: 6px; margin: 4px 0; }
+fieldset p input:not([type=file]) { margin: 0; }
+fieldset p input[data-key=value] { width: 80px; }
+.picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.picker button[aria-pressed=true] { border-color: #4338ca; box-shadow: 0 0 0 2px #4338ca; }
+.colour-picker button { width: 34px; height: 34px; padding: 0; border: 3px solid #fff; border-radius: 50%; outline: 1px solid #cfd3e0; }
+.colour-picker button:hover:enabled { border-color: #fff; outline-color: #4338ca; }
+.icon-picker button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; }
+.icon-picker .icon { width: 19px; height: 19px; }
+#card-list { max-height: 46vh; margin: 0; padding: 3px; overflow: auto; list-style: none; }
+#card-list li { margin-bottom: 6px; }
+#card-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border-left: 6px solid var(--colour); text-align: left; }
+#card-list button[aria-current=true] { background: #eef2ff; box-shadow: 0 0 0 2px #4338ca; }
+#card-list .number, #card-list .copies { font-size: 12px; color: #6b7088; }
+#card-list .words { flex: 1; min-width: 0; }
+#card-list b, #card-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#card-list small { font-size: 12px; color: #6b7088; }
+details { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e3e5ee; }
+summary { font-weight: 600; cursor: pointer; }
+#example-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 18px; padding: 10px 16px; border: 1px solid #c7d2fe; border-radius: 12px; background: #eef2ff; }
+.stage { position: sticky; top: 16px; display: flex; flex-direction: column; align-items: center; padding: 24px 12px 12px; border-radius: 14px; background: radial-gradient(circle at 50% 30%, #fff, #e4e6f0); }
+#preview .card { zoom: 1.3; border-radius: 3.5mm; box-shadow: 0 6px 18px rgba(30, 27, 75, 0.25); }
+.warnings { margin: 8px 0; padding: 0; list-style: none; }
+.warnings li, p.warnings { margin-bottom: 6px; padding: 8px 12px; border-left: 4px solid #d97706; border-radius: 6px; color: #7c2d12; background: #fffbeb; }
+.print-columns { display: grid; grid-template-columns: minmax(320px, 440px) 1fr; gap: 24px; align-items: start; }
+#ready { padding: 10px 14px; border-radius: 8px; font-weight: 600; }
+#ready.good { color: #14532d; background: #dcfce7; }
+#ready.fix { color: #7c2d12; background: #fef3c7; }
+.notice { padding: 14px; border: 2px dashed #b91c1c; border-radius: 10px; color: #b91c1c; font-weight: 700; }
+#measure { position: absolute; left: -200mm; top: 0; visibility: hidden; }
+
+@media (max-width: 1100px) { .columns, .print-columns { grid-template-columns: 1fr 1fr; } .stage { position: static; grid-column: 1 / -1; } }
+
+.paper .sheet { display: flex; align-items: center; justify-content: center; overflow: hidden; background: #fff; }
+.grid { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; }
+.test { width: 150mm; }
+.test-card { width: 63mm; height: 88mm; border: 0.3mm solid #000; padding: 4mm; }
+.ruler { width: 100mm; height: 5mm; margin-top: 8mm; border: solid #000; border-width: 0 0.3mm 0.3mm; }
+#sheet-preview { display: flex; flex-wrap: wrap; gap: 24px; zoom: 0.55; }
+#sheet-preview .sheet { padding: 8mm; background: #fff; box-shadow: 0 6px 24px rgba(30, 27, 75, 0.18); }
+#sheet-preview .grid { width: 189mm; align-content: start; min-height: 264mm; }
+.paper { display: none; }
+.phone-only { display: none; }
+/* Phones: one column, the card preview between the list and the form, and nothing wider than the screen. */
+@media screen and (max-width: 760px) {
+  header { gap: 10px; padding: 10px 14px; }
+  nav { flex-wrap: wrap; }
+  nav a { padding: 7px 11px; }
+  #status { width: 100%; margin: 0; }
+  main { padding: 14px; }
+  .columns, .print-columns { grid-template-columns: minmax(0, 1fr); }
+  .columns > * , .print-columns > * { min-width: 0; }
+  .columns > .stage { order: 1; grid-column: auto; }
+  #editor { order: 2; }
+  #preview .card { zoom: 1.1; }
+  fieldset { min-width: 0; }
+  input[type=file] { max-width: 100%; }
+  fieldset p input[data-key=name] { flex: 1; min-width: 0; }
+  fieldset p input[data-key=value] { flex: none; width: 72px; }
+  #sheet-preview { zoom: 0.34; }
+  .phone-only { display: block; }
+}
+
+@media print {
+  body { background: #fff; }
+  .screen, #measure { display: none !important; }
+  body:not(.testing) #print-cards-area, body.testing #print-test-area { display: block; }
+  .paper .sheet { break-after: page; }
+  .paper .sheet:last-child { break-after: auto; }
+}

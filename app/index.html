@@ -1,80 +1,112 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Card game tester (try-out)</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Deckpress</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="card.css">
+<style id="page-size"></style>
 </head>
 <body>
-  <header>
-    <h1>Card game tester (try-out)</h1>
-    <nav>
-      <button id="show-play" type="button">Play</button>
-      <button id="show-cards" type="button">My cards</button>
-    </nav>
-  </header>
-  <p class="status"><span id="message" role="status"></span> <button id="undo" type="button" hidden>Undo</button></p>
-
-  <main id="play">
-    <div id="play-empty">
-      <p>Add some cards to start.</p>
-      <button id="go-add" type="button" class="main">Add cards</button>
-    </div>
-    <div id="game">
-      <div class="bar">
-        <strong id="deck-count"></strong>
-        <button id="draw" type="button" class="main">Draw a card</button>
-        <button id="draw5" type="button">Draw 5</button>
-        <button id="shuffle" type="button">Shuffle deck</button>
-        <button id="restart" type="button">Start over</button>
-        <button id="players" type="button">Add player 2</button>
+<header class="screen">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="16" height="22" rx="3" transform="rotate(-10 12 17)" fill="#a5b4fc"/><rect x="11" y="4" width="17" height="23" rx="3" fill="#fff"/><path d="M19.5 9.5l1.7 3.8 4 .4-3 2.8.9 4-3.6-2.1-3.6 2.1.9-4-3-2.8 4-.4z" fill="#4338ca"/></svg>
+    <h1>Deckpress</h1>
+  </div>
+  <nav aria-label="Pages"><a href="#deck">Deck</a> <a href="#print">Print</a> <a href="#order">Order from a print shop</a></nav>
+  <p id="status" role="status"></p>
+</header>
+<main class="screen">
+  <section id="deck">
+    <p id="example-banner" hidden><span><b>This is an example deck.</b> Change any card to make it yours, or start clean.</span> <button id="example-remove">Remove the example cards</button></p>
+    <div class="columns" inert>
+      <div class="panel">
+        <label>Deck name <input id="deck-name" maxlength="60"></label>
+        <p id="count" class="hint"></p>
+        <p id="empty">No cards yet. Add one or paste a list.</p>
+        <ul id="card-list"></ul>
+        <p><button id="new-card" class="primary">+ New card</button></p>
+        <details id="paste-box"><summary>Paste a list</summary>
+          <p class="hint">Copy rows from a spreadsheet. Columns in this order: layout (text, picture or stat), title, text, copies, numbers (like Cost=3, Attack=2). Add pictures afterwards.</p>
+          <textarea id="paste-text" rows="6"></textarea>
+          <p><button id="paste-add">Add these cards</button></p>
+          <div id="paste-result" role="status"></div>
+        </details>
+        <details><summary>Backup and card back</summary>
+          <p class="hint">Your deck is kept in this browser only. Clearing browser data removes it, so save a backup file now and then.</p>
+          <p><button id="backup-save">Save a backup file</button></p>
+          <label>Load a backup file <input id="backup-load" type="file" accept=".json"></label>
+          <label>Card back colour <select id="back-colour"></select></label>
+        </details>
       </div>
-      <section id="player2">
-        <div class="bar hand-bar"><h2 id="hand2-title"></h2>
-          <button id="draw-2" type="button" class="main">Player 2: draw a card</button>
-          <button id="draw5-2" type="button">Player 2: draw 5</button></div>
-        <div class="zone" id="hand2" data-hint="Draw to take cards into this hand."></div>
-      </section>
-      <section><h2 id="table-title"></h2><div class="zone" id="table" data-hint="Cards you play appear here."></div></section>
-      <section><div class="bar hand-bar"><h2 id="hand-title"></h2>
-        <span id="hand-draw" class="bar"><button id="draw-1" type="button" class="main">Player 1: draw a card</button>
-          <button id="draw5-1" type="button">Player 1: draw 5</button></span></div><div class="zone" id="hand" data-hint="Draw to take cards into your hand."></div></section>
-      <section><h2 id="discard-title"></h2><div class="zone" id="discard" data-hint="Discarded cards appear here."></div></section>
-    </div>
-  </main>
-
-  <main id="cards" hidden>
-    <form id="add">
-      <label for="paste">Type card names, one per line. That is enough to play.<br>
-        Extras are optional. For text and a number of copies, write: <code>Goblin | Deals 1 damage | 3</code><br>
-        You can also paste from a spreadsheet with the columns name, text, copies.</label>
-      <textarea id="paste" rows="6" placeholder="For example: Goblin"></textarea>
-      <button type="submit" class="main">Add cards</button>
-    </form>
-    <h2 id="list-title"></h2>
-    <p id="list-empty">No cards yet.</p>
-    <ul id="list"></ul>
-    <section>
-      <h2>Keep your cards safe</h2>
-      <p>Your cards are saved only in this browser, on this computer. Save a backup now and then.</p>
-      <div class="bar">
-        <button id="backup" type="button">Save backup</button>
-        <button id="export" type="button">Export spreadsheet</button>
-        <label>Load backup <input id="load" type="file" accept=".json,application/json"></label>
+      <form id="editor" class="panel" hidden autocomplete="off">
+        <div class="field"><span>Layout</span><select id="layout" data-label="Layout"><option value="text">Text card</option><option value="picture">Picture card</option><option value="stat">Stat card</option></select></div>
+        <label>Title <input id="title" maxlength="60"></label>
+        <label>Text <textarea id="text" rows="4" maxlength="2000"></textarea></label>
+        <div class="field"><span>Colour</span><select id="colour" data-label="Colour"></select></div>
+        <div class="field"><span>Icon</span><select id="icon" data-label="Icon"></select></div>
+        <label>Copies to print <input id="copies" inputmode="numeric" maxlength="3"></label>
+        <fieldset id="picture-fields"><legend>Picture</legend>
+          <input id="picture" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+          <button type="button" id="picture-remove">Remove picture</button>
+        </fieldset>
+        <fieldset id="stat-fields"><legend>Numbers (name, then 0 to 999)</legend></fieldset>
+        <button type="button" id="delete-card" class="danger">Delete this card</button>
+      </form>
+      <div class="stage">
+        <div id="preview"></div>
+        <p class="hint">As it will print: 63 &times; 88 mm, shown larger.</p>
+        <ul id="card-warnings" class="warnings"></ul>
       </div>
-    </section>
-    <section id="earlier-part">
-      <h2>Cards from before a load</h2>
-      <ul id="earlier"></ul>
-    </section>
-    <section id="removed-part">
-      <h2>Removed cards</h2>
-      <ul id="removed"></ul>
-    </section>
-  </main>
-
-  <script src="data.js"></script>
-  <script src="ui.js"></script>
+    </div>
+  </section>
+  <section id="print">
+    <div class="print-columns">
+      <div class="panel">
+        <h2>Print your deck</h2>
+        <label>Paper <select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+        <ol><li>Print the test page and measure it with a ruler.</li><li>In the print window choose "Save as PDF", or your printer.</li>
+          <li>Set the size to <strong>100%</strong> or "Actual size", never "Fit to page".</li></ol>
+        <p><button id="print-cards" class="primary">Save the cards as PDF</button> <button id="print-test">Print the test page</button></p>
+        <p class="phone-only warnings">A phone's print window may change the size. For exact cards, save a backup file on the Deck page and load it on a computer.</p>
+        <p id="ready"></p>
+        <ul id="warnings" class="warnings"></ul>
+        <p class="hint">The last sheet is the card back. Print it on the other side of your card sheets.</p>
+      </div>
+      <div id="sheet-preview"></div>
+    </div>
+  </section>
+  <section id="order">
+    <div class="panel narrow">
+      <h2>Order from a print shop</h2>
+      <p class="notice">Nothing is ordered. This page is a stand-in.</p>
+      <p>Later, this could be where you order your deck printed and sent to you. For now, save the PDF on the Print page and take it to any print shop.</p>
+      <p><a href="#deck">Back to the deck</a></p>
+    </div>
+  </section>
+</main>
+<div id="print-cards-area" class="paper"></div>
+<div id="print-test-area" class="paper">
+  <div class="sheet">
+    <div class="test">
+      <h2>Deckpress test page</h2>
+      <p>Print at 100% or "Actual size", not "Fit to page".</p>
+      <div class="test-card">This box is 63 mm wide and 88 mm high.</div>
+      <div class="ruler"></div>
+      <p>The line above is 100 mm long.</p>
+    </div>
+  </div>
+</div>
+<div id="measure" aria-hidden="true"></div>
+<script src="cards.js"></script>
+<script src="icons.js"></script>
+<script src="paste.js"></script>
+<script src="data.js"></script>
+<script src="view.js"></script>
+<script src="pickers.js"></script>
+<script src="example.js"></script>
+<script src="main.js"></script>
 </body>
 </html>

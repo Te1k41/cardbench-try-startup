@@ -1,25 +1,30 @@
-# cardbench-try-startup
+# Deckpress
 
-**This is a test project**: an early version of a tool for card game designers, to try a game before printing it.
-It is not a finished product and may change or go away.
+**This is a test project.** It is an early version, shared to get feedback. It may change or go away.
+
+Deckpress is for hobby game designers: fill in your cards and get a PDF that prints at playing-card size (63 x 88 mm), without a design program.
 
 ## Start it
 
-On a computer, with Chrome or Edge:
+Best on a computer, with Chrome or Edge:
 
 - **Online:** open <https://te1k41.github.io/cardbench-try-startup/>
 - **Or on your own computer:** download this repository (Code > Download ZIP), unzip it and double-click `index.html`.
 
-Then click "Add cards", type one card name per line, click "Play now" and draw.
-"Add player 2" lets you play both sides yourself, with one shared deck.
+An example deck shows first. Change a card, or press "Remove the example cards" and add your own.
+To print, open "Print", print the test page and measure it, then "Save the cards as PDF". Set the size to 100%, never "Fit to page".
 
 ## Your cards
 
-They are saved only in your browser, on your computer. The page does not send them anywhere.
-Clearing your browser's data erases them, so use "My cards" > "Save backup" now and then.
-The online page and a downloaded copy keep separate cards.
+They are saved only in your browser, on your device. The page does not send them anywhere.
+Clearing your browser's data erases them, so use "Backup and card back" > "Save a backup file" now and then.
+To move a deck to another device, save a backup file there and load it on the other.
+
+"Order from a print shop" is only a stand-in: nothing is ordered and nothing is paid.
+
+This replaces the earlier card game tester at the same address. Cards saved in that tester are not shown here.
 
 ## For developers
 
-No installing and no server. `index.html` is the whole tool in one file, built from the source in `app/`.
-With Node.js, `node --test` runs the tests.
+No installing and no server. The tool is in `app/`; `index.html` at the top is the same page as `app/index.html`.
+With Node.js, `node --test tests/cards.test.js` runs the tests. `tests/browser-check.js` and `tests/phone-check.js` need Chrome.

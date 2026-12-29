@@ -1,747 +1,113 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="robots" content="noindex">
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Card game tester (try-out)</title>
-  <style>
-body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 960px; padding: 16px; color: #222; background: #fafaf7; }
-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-h1 { font-size: 1.3rem; }
-h2 { font-size: 1rem; margin: 20px 0 8px; }
-button { font: inherit; padding: 5px 12px; border: 1px solid #888; border-radius: 6px; background: #fff; cursor: pointer; }
-button[aria-current="page"] { background: #222; color: #fff; }
-[hidden] { display: none !important; }
-#message { min-height: 1.4em; color: #8a3b00; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.zone { display: flex; flex-wrap: wrap; gap: 10px; min-height: 40px; padding: 10px; border: 1px dashed #bbb; border-radius: 8px; }
-.card { width: 180px; min-height: 190px; display: flex; flex-direction: column; padding: 10px; border: 1px solid #555; border-radius: 10px; background: #fff; overflow-wrap: anywhere; }
-.card h3 { font-size: 1rem; margin: 0 0 6px; }
-.card p { flex: 1; margin: 0; white-space: pre-wrap; font-size: 0.9rem; }
-.moves { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.moves button { flex: 1 0 auto; font-size: 0.85rem; padding: 5px 7px; white-space: nowrap; }
-textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 6px 0; padding: 8px; }
-#earlier button { font-size: 0.75rem; }
-#list, #removed, #earlier { list-style: none; padding: 0; }
-#list li, #removed li, #earlier li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
-#list span, #removed span, #earlier span { flex: 1; }
-.edit label { display: block; font-size: 0.8rem; }
-.edit input, .edit textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 2px 0 6px; padding: 4px; }
-.edit textarea { min-height: 52px; }
-.edit button, #list button { font-size: 0.85rem; padding: 3px 9px; }
-.old { font-size: 0.75rem; border-top: 1px solid #ddd; margin-top: 6px; padding-top: 4px; }
-.old span { display: block; }
-#list li .edit { flex: 1; }
-.card p.note, #list .note { background: #fff3bf; border-radius: 4px; padding: 3px 6px; margin: 6px 0 0; font-size: 0.8rem; white-space: pre-wrap; }
-#list .note { margin: 0; max-width: 260px; }
-button.main { background: #222; border-color: #222; color: #fff; }
-.status { position: sticky; top: 0; background: #fafaf7; padding: 6px 0; margin: 4px 0; min-height: 34px; z-index: 1; }
-.zone:empty::before { content: attr(data-hint); color: #777; font-size: 0.85rem; align-self: center; }
-.card.open { width: 260px; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; }
-.edit small { display: block; color: #555; }
-.row small { display: inline; }
-.edit details { font-size: 0.8rem; margin: 6px 0; }
-.edit button.remove { display: block; margin-top: 16px; color: #8a1f00; border-color: #8a1f00; }
-code { background: #eee; padding: 0 4px; border-radius: 3px; }
-.card p.note { flex: none; }
-.hand-bar { margin: 20px 0 8px; }
-.hand-bar h2 { margin: 0 8px 0 0; }
-.card small.who { align-self: flex-start; background: #222; color: #fff; border-radius: 4px; padding: 0 6px; margin-bottom: 6px; font-size: 0.75rem; }
-/* An empty message bar must not cover cards while scrolling. */
-.status:has(#message:empty) { position: static; }
-</style>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Deckpress</title>
+<link rel="stylesheet" href="app/style.css">
+<link rel="stylesheet" href="app/card.css">
+<style id="page-size"></style>
 </head>
 <body>
-  <header>
-    <h1>Card game tester (try-out)</h1>
-    <nav>
-      <button id="show-play" type="button">Play</button>
-      <button id="show-cards" type="button">My cards</button>
-    </nav>
-  </header>
-  <p class="status"><span id="message" role="status"></span> <button id="undo" type="button" hidden>Undo</button></p>
-
-  <main id="play">
-    <div id="play-empty">
-      <p>Add some cards to start.</p>
-      <button id="go-add" type="button" class="main">Add cards</button>
-    </div>
-    <div id="game">
-      <div class="bar">
-        <strong id="deck-count"></strong>
-        <button id="draw" type="button" class="main">Draw a card</button>
-        <button id="draw5" type="button">Draw 5</button>
-        <button id="shuffle" type="button">Shuffle deck</button>
-        <button id="restart" type="button">Start over</button>
-        <button id="players" type="button">Add player 2</button>
+<header class="screen">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="16" height="22" rx="3" transform="rotate(-10 12 17)" fill="#a5b4fc"/><rect x="11" y="4" width="17" height="23" rx="3" fill="#fff"/><path d="M19.5 9.5l1.7 3.8 4 .4-3 2.8.9 4-3.6-2.1-3.6 2.1.9-4-3-2.8 4-.4z" fill="#4338ca"/></svg>
+    <h1>Deckpress</h1>
+  </div>
+  <nav aria-label="Pages"><a href="#deck">Deck</a> <a href="#print">Print</a> <a href="#order">Order from a print shop</a></nav>
+  <p id="status" role="status"></p>
+</header>
+<main class="screen">
+  <section id="deck">
+    <p id="example-banner" hidden><span><b>This is an example deck.</b> Change any card to make it yours, or start clean.</span> <button id="example-remove">Remove the example cards</button></p>
+    <div class="columns" inert>
+      <div class="panel">
+        <label>Deck name <input id="deck-name" maxlength="60"></label>
+        <p id="count" class="hint"></p>
+        <p id="empty">No cards yet. Add one or paste a list.</p>
+        <ul id="card-list"></ul>
+        <p><button id="new-card" class="primary">+ New card</button></p>
+        <details id="paste-box"><summary>Paste a list</summary>
+          <p class="hint">Copy rows from a spreadsheet. Columns in this order: layout (text, picture or stat), title, text, copies, numbers (like Cost=3, Attack=2). Add pictures afterwards.</p>
+          <textarea id="paste-text" rows="6"></textarea>
+          <p><button id="paste-add">Add these cards</button></p>
+          <div id="paste-result" role="status"></div>
+        </details>
+        <details><summary>Backup and card back</summary>
+          <p class="hint">Your deck is kept in this browser only. Clearing browser data removes it, so save a backup file now and then.</p>
+          <p><button id="backup-save">Save a backup file</button></p>
+          <label>Load a backup file <input id="backup-load" type="file" accept=".json"></label>
+          <label>Card back colour <select id="back-colour"></select></label>
+        </details>
       </div>
-      <section id="player2">
-        <div class="bar hand-bar"><h2 id="hand2-title"></h2>
-          <button id="draw-2" type="button" class="main">Player 2: draw a card</button>
-          <button id="draw5-2" type="button">Player 2: draw 5</button></div>
-        <div class="zone" id="hand2" data-hint="Draw to take cards into this hand."></div>
-      </section>
-      <section><h2 id="table-title"></h2><div class="zone" id="table" data-hint="Cards you play appear here."></div></section>
-      <section><div class="bar hand-bar"><h2 id="hand-title"></h2>
-        <span id="hand-draw" class="bar"><button id="draw-1" type="button" class="main">Player 1: draw a card</button>
-          <button id="draw5-1" type="button">Player 1: draw 5</button></span></div><div class="zone" id="hand" data-hint="Draw to take cards into your hand."></div></section>
-      <section><h2 id="discard-title"></h2><div class="zone" id="discard" data-hint="Discarded cards appear here."></div></section>
-    </div>
-  </main>
-
-  <main id="cards" hidden>
-    <form id="add">
-      <label for="paste">Type card names, one per line. That is enough to play.<br>
-        Extras are optional. For text and a number of copies, write: <code>Goblin | Deals 1 damage | 3</code><br>
-        You can also paste from a spreadsheet with the columns name, text, copies.</label>
-      <textarea id="paste" rows="6" placeholder="For example: Goblin"></textarea>
-      <button type="submit" class="main">Add cards</button>
-    </form>
-    <h2 id="list-title"></h2>
-    <p id="list-empty">No cards yet.</p>
-    <ul id="list"></ul>
-    <section>
-      <h2>Keep your cards safe</h2>
-      <p>Your cards are saved only in this browser, on this computer. Save a backup now and then.</p>
-      <div class="bar">
-        <button id="backup" type="button">Save backup</button>
-        <button id="export" type="button">Export spreadsheet</button>
-        <label>Load backup <input id="load" type="file" accept=".json,application/json"></label>
+      <form id="editor" class="panel" hidden autocomplete="off">
+        <div class="field"><span>Layout</span><select id="layout" data-label="Layout"><option value="text">Text card</option><option value="picture">Picture card</option><option value="stat">Stat card</option></select></div>
+        <label>Title <input id="title" maxlength="60"></label>
+        <label>Text <textarea id="text" rows="4" maxlength="2000"></textarea></label>
+        <div class="field"><span>Colour</span><select id="colour" data-label="Colour"></select></div>
+        <div class="field"><span>Icon</span><select id="icon" data-label="Icon"></select></div>
+        <label>Copies to print <input id="copies" inputmode="numeric" maxlength="3"></label>
+        <fieldset id="picture-fields"><legend>Picture</legend>
+          <input id="picture" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+          <button type="button" id="picture-remove">Remove picture</button>
+        </fieldset>
+        <fieldset id="stat-fields"><legend>Numbers (name, then 0 to 999)</legend></fieldset>
+        <button type="button" id="delete-card" class="danger">Delete this card</button>
+      </form>
+      <div class="stage">
+        <div id="preview"></div>
+        <p class="hint">As it will print: 63 &times; 88 mm, shown larger.</p>
+        <ul id="card-warnings" class="warnings"></ul>
       </div>
-    </section>
-    <section id="earlier-part">
-      <h2>Cards from before a load</h2>
-      <ul id="earlier"></ul>
-    </section>
-    <section id="removed-part">
-      <h2>Removed cards</h2>
-      <ul id="removed"></ul>
-    </section>
-  </main>
-
-  <script>
-// All saving and loading goes through this file. A server can later take its place.
-(function (root) {
-  const KEY = 'card-game-tester';
-  const ZONES = ['deck', 'hand', 'hand2', 'table', 'discard']; // hand is player 1's
-  const MAX_CARDS = 500; // counts every copy
-  const UNREADABLE = 'Your saved cards could not be read. Nothing was changed or deleted.';
-  const empty = () => ({ version: 1, next: 1, cards: [], zones: { deck: [], hand: [], hand2: [], table: [], discard: [] } });
-  const HANDS = { hand: 1, hand2: 2 };
-  // Games and backups saved before there was a second player have no hand2.
-  const upgrade = (game) => {
-    if (game?.zones) game.zones.hand2 ||= [];
-    return game;
-  };
-
-  // Cells copied from a spreadsheet arrive split by tabs; a cell with line breaks or quotes is wrapped in quotes.
-  function records(text) {
-    const cells = text.includes('\t');
-    const quoted = /"((?:[^"]|"")*)"(?=\t|\r?\n|$)/y;
-    const found = [];
-    let at = 0;
-    let line = 1;
-    while (at < text.length) {
-      const record = { line, fields: [], raw: '' };
-      const from = at;
-      for (;;) {
-        quoted.lastIndex = at;
-        const hit = cells && quoted.exec(text);
-        let value;
-        if (hit) {
-          value = hit[1].replace(/""/g, '"');
-          at = quoted.lastIndex;
-        } else {
-          const end = text.slice(at).search(/[\t\n]/);
-          value = text.slice(at, end < 0 ? text.length : at + end);
-          at += value.length;
-        }
-        record.fields.push(value.replace(/\r$/, ''));
-        if (text[at] === '\r') at++;
-        if (text[at] !== '\t') break;
-        at++;
-      }
-      record.raw = text.slice(from, at).trim();
-      line += text.slice(from, at).split('\n').length;
-      at++;
-      found.push(record);
-    }
-    return found;
-  }
-
-  function parseLines(text) {
-    const found = [];
-    let first = true;
-    let withNotes = false; // only an exported sheet, known by its header row, has a note column
-    for (const record of records(String(text))) {
-      if (!record.raw) continue;
-      const bad = (why) => ({ ok: false, error: `Line ${record.line} ("${record.raw.slice(0, 40)}"): ${why}. No cards were added.` });
-      const fields = (record.fields.length > 1 ? record.fields : record.fields[0].split('|')).map((f) => f.trim());
-      while (fields.length > 1 && !fields[fields.length - 1]) fields.pop();
-      const header = first && fields[0].toLowerCase() === 'name' && fields[1]?.toLowerCase() === 'text';
-      first = false;
-      if (header) {
-        withNotes = fields[3]?.toLowerCase() === 'note';
-        continue;
-      }
-      if (fields.length > (withNotes ? 4 : 3)) return bad('too many parts, use name | text | copies');
-      const [name, words = '', count = '', note = ''] = fields;
-      if (note.length > 500) return bad('the note is longer than 500 characters');
-      if (!name) return bad('the card has no name');
-      if (count && !/^\d+$/.test(count)) return bad('copies must be a whole number from 1 to 99');
-      const copies = count ? Number(count) : 1;
-      if (copies < 1 || copies > 99) return bad('copies must be a whole number from 1 to 99');
-      found.push({ name, text: words, copies, note });
-    }
-    if (!found.length) return { ok: false, error: 'There is nothing to add. Type one card per line.' };
-    return { ok: true, found };
-  }
-
-  const isWords = (c) => c && typeof c.name === 'string' && typeof c.text === 'string';
-  const isNote = (n) => n === undefined || typeof n === 'string';
-  const isCard = (c) => isWords(c) && typeof c.id === 'string' && isNote(c.note) && isNote(c.oldNote) && (c.history === undefined || (Array.isArray(c.history) && c.history.every(isWords)));
-  const isCopy = (k) => k && typeof k.id === 'string' && typeof k.card === 'string';
-  // A backup comes from a file, so every part is checked before it replaces anything.
-  function isGame(g) {
-    if (!g || !Array.isArray(g.cards) || !g.cards.every(isCard) || !Number.isSafeInteger(g.next)) return false;
-    if (!ZONES.every((z) => Array.isArray(g.zones?.[z]) && g.zones[z].every(isCopy))) return false;
-    const ids = new Set(g.cards.map((c) => c.id));
-    if (!ZONES.every((z) => g.zones[z].every((k) => ids.has(k.card)))) return false;
-    return g.removed === undefined || (Array.isArray(g.removed) && g.removed.every((r) =>
-      isCard(r?.card) && Array.isArray(r.copies) && r.copies.every((k) => ZONES.includes(k?.zone) && isCopy(k.copy))));
-  }
-  // Excel reads a cell that starts like this as a formula; a space in front keeps it as words.
-  const cell = (value) => `"${String(value).replace(/^(?=[=+\-@])/, ' ').replace(/"/g, '""')}"`;
-  const BEFORE = KEY + ':before';
-  const KEPT = 10;
-
-  function createStore(storage, random = Math.random) {
-    function getGame() {
-      try {
-        const raw = storage.getItem(KEY);
-        if (raw === null) return { ok: true, game: empty() };
-        const game = upgrade(JSON.parse(raw));
-        if (!game || !Array.isArray(game.cards) || !ZONES.every((z) => Array.isArray(game.zones?.[z]))) throw new Error('shape');
-        return { ok: true, game };
-      } catch {
-        return { ok: false, error: UNREADABLE };
-      }
-    }
-    function save(game) {
-      try {
-        storage.setItem(KEY, JSON.stringify(game));
-        return { ok: true, game };
-      } catch {
-        return { ok: false, error: 'The browser could not save. Your last change was not kept.' };
-      }
-    }
-    function shuffle(list) {
-      for (let i = list.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [list[i], list[j]] = [list[j], list[i]];
-      }
-    }
-    function addCards(text) {
-      const now = getGame();
-      if (!now.ok) return now;
-      const read = parseLines(text);
-      if (!read.ok) return read;
-      const game = now.game;
-      const held = ZONES.reduce((n, z) => n + game.zones[z].length, 0);
-      const adding = read.found.reduce((n, c) => n + c.copies, 0);
-      if (held + adding > MAX_CARDS)
-        return { ok: false, error: `That would make ${held + adding} cards; the most is ${MAX_CARDS}. No cards were added.` };
-      for (const { name, text: words, copies, note } of read.found) {
-        const id = 'c' + game.next++;
-        game.cards.push(note ? { id, name, text: words, note } : { id, name, text: words });
-        for (let i = 0; i < copies; i++) game.zones.deck.push({ id: 'k' + game.next++, card: id });
-      }
-      shuffle(game.zones.deck);
-      const saved = save(game);
-      return saved.ok ? { ...saved, added: adding } : saved;
-    }
-    function moveCards({ action, copy, to, count = 1, player = 1 }) {
-      const now = getGame();
-      if (!now.ok) return now;
-      const game = now.game;
-      const zones = game.zones;
-      if (action === 'shuffle') shuffle(zones.deck);
-      else if (action === 'draw') {
-        if (!zones.deck.length) return { ok: false, error: 'The deck is empty' };
-        const drawn = zones.deck.splice(0, count);
-        for (const k of drawn) delete k.by;
-        zones[player === 2 ? 'hand2' : 'hand'].push(...drawn);
-      } else if (action === 'restart') {
-        for (const z of ZONES.slice(1)) zones.deck.push(...zones[z].splice(0));
-        for (const k of zones.deck) delete k.by;
-        shuffle(zones.deck);
-      } else if (action === 'players') {
-        game.players = count === 2 ? 2 : 1;
-        // With one player again, the second hand goes back into the deck so no card is out of sight.
-        if (game.players === 1 && zones.hand2.length) {
-          zones.deck.push(...zones.hand2.splice(0));
-          shuffle(zones.deck);
-        }
-      } else if (action === 'move' && ZONES.includes(to)) {
-        const from = ZONES.find((z) => zones[z].some((k) => k.id === copy));
-        if (!from) return { ok: false, error: 'That card is no longer there.' };
-        const [moved] = zones[from].splice(zones[from].findIndex((k) => k.id === copy), 1);
-        // Who held the card last is remembered, so the table shows who played it.
-        if (HANDS[from]) moved.by = HANDS[from];
-        if (HANDS[to]) moved.by = HANDS[to];
-        if (to === 'deck') {
-          delete moved.by;
-          zones.deck.unshift(moved);
-        } else zones[to].push(moved);
-      } else return { ok: false, error: 'Unknown move.' };
-      return save(game);
-    }
-    // Old wordings and removed cards are kept, so every change has a way back.
-    function changeCard({ card: id, action = 'edit', name, text: words = '', wording }) {
-      const now = getGame();
-      if (!now.ok) return now;
-      const game = now.game;
-      const gone = (game.removed ||= []);
-      if (action === 'unremove') {
-        const at = gone.findIndex((r) => r.card.id === id);
-        if (at < 0) return { ok: false, error: 'That card is not in the removed cards.' };
-        const held = ZONES.reduce((n, z) => n + game.zones[z].length, 0);
-        const total = held + gone[at].copies.length;
-        if (total > MAX_CARDS)
-          return { ok: false, error: `That would make ${total} cards; the most is ${MAX_CARDS}. Remove some cards first.` };
-        const [back] = gone.splice(at, 1);
-        game.cards.push(back.card);
-        // With one player there is no second hand on screen, so those copies go to the deck.
-        for (const { zone, copy } of back.copies) game.zones[zone === 'hand2' && game.players !== 2 ? 'deck' : zone].push(copy);
-        return save(game);
-      }
-      const card = game.cards.find((c) => c.id === id);
-      if (!card) return { ok: false, error: 'That card is no longer there.' };
-      if (action === 'remove') {
-        const copies = [];
-        for (const zone of ZONES) {
-          for (const copy of game.zones[zone]) if (copy.card === id) copies.push({ zone, copy });
-          game.zones[zone] = game.zones[zone].filter((k) => k.card !== id);
-        }
-        game.cards = game.cards.filter((c) => c.id !== id);
-        gone.push({ card, copies });
-        return save(game);
-      }
-      let next;
-      if (action === 'restore') {
-        next = card.history?.[wording];
-        if (!next) return { ok: false, error: 'That earlier wording is not there.' };
-      } else if (action === 'edit') {
-        next = { name: String(name ?? '').trim(), text: String(words).trim() };
-        if (!next.name) return { ok: false, error: 'A card needs a name. Nothing was changed.' };
-      } else return { ok: false, error: 'Unknown change.' };
-      if (next.name === card.name && next.text === card.text) return { ok: true, game, same: true };
-      card.history = [{ name: card.name, text: card.text }, ...(card.history || [])].slice(0, 10);
-      card.name = next.name;
-      card.text = next.text;
-      return save(game);
-    }
-    const earlier = () => {
-      try {
-        return JSON.parse(storage.getItem(BEFORE)) || [];
-      } catch {
-        return [];
-      }
-    };
-    // Puts another game in place of this one, after putting this one aside.
-    function replace(current, next, kept, forget) {
-      const worthKeeping = current.cards.length || current.removed?.length;
-      if (worthKeeping && JSON.stringify(current) !== JSON.stringify(next)) {
-        if (kept.length >= KEPT && !forget)
-          return { ok: false, full: true, error: `${KEPT} earlier sets of cards are kept. Going on forgets the oldest one.` };
-        kept = [{ when: new Date().toISOString(), game: current }, ...kept].slice(0, KEPT);
-      }
-      let had;
-      try {
-        had = storage.getItem(BEFORE);
-        storage.setItem(BEFORE, JSON.stringify(kept));
-      } catch {
-        return { ok: false, error: 'There is no room to keep your current cards, so nothing was loaded. Save a backup first.' };
-      }
-      const saved = save(next);
-      // Not saved: put the list of earlier cards back, or the chosen set would be in neither place.
-      if (!saved.ok) {
-        try {
-          if (had === null) storage.removeItem(BEFORE);
-          else storage.setItem(BEFORE, had);
-        } catch {}
-      }
-      return saved;
-    }
-    function transferCards({ action, file, index = 0, forget = false }) {
-      const now = getGame();
-      if (!now.ok) return now;
-      const game = now.game;
-      if (action === 'backup') return { ok: true, file: JSON.stringify({ app: KEY, version: 1, game }, null, 1) };
-      if (action === 'export') {
-        const rows = game.cards.map((c) => [c.name, c.text, ZONES.flatMap((z) => game.zones[z]).filter((k) => k.card === c.id).length, c.note || '']);
-        return { ok: true, file: '\ufeff' + [['name', 'text', 'copies', 'note'], ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n' };
-      }
-      if (action === 'earlier') return { ok: true, list: earlier().map((e) => ({ when: e.when, cards: e.game.cards.length })) };
-      if (action === 'load') {
-        let read;
-        try {
-          read = JSON.parse(file);
-        } catch {
-          read = null;
-        }
-        if (read?.app !== KEY || !isGame(upgrade(read.game))) return { ok: false, error: 'Not a backup file. Your cards were not changed.' };
-        return replace(game, read.game, earlier(), forget);
-      }
-      if (action === 'back') {
-        const kept = earlier();
-        const [chosen] = kept.splice(index, 1);
-        if (!chosen) return { ok: false, error: 'Those cards are not there.' };
-        return replace(game, upgrade(chosen.game), kept, forget);
-      }
-      return { ok: false, error: 'Unknown action.' };
-    }
-    // The note replaced or cleared last is kept, so it can be brought back.
-    function setNote({ card: id, note = '', action = 'save' }) {
-      const now = getGame();
-      if (!now.ok) return now;
-      const card = now.game.cards.find((c) => c.id === id);
-      if (!card) return { ok: false, error: 'That card is no longer there.' };
-      let next;
-      if (action === 'clear') next = '';
-      else if (action === 'undo') next = card.oldNote || '';
-      else {
-        next = String(note).trim();
-        if (!next) return { ok: false, error: 'Type a note first. To take a note away, use "Clear note".' };
-        if (next.length > 500) return { ok: false, error: `Too long: ${next.length} characters, the most is 500.` };
-      }
-      if (next === (card.note || '')) return { ok: true, game: now.game, same: true };
-      card.oldNote = card.note || '';
-      card.note = next;
-      return save(now.game);
-    }
-    return { getGame, addCards, moveCards, changeCard, transferCards, setNote };
-  }
-
-  const api = { createStore, KEY };
-  if (typeof module !== 'undefined') module.exports = api;
-  else root.CardData = api;
-})(this);
-</script>
-  <script>
-(function () {
-  const $ = (id) => document.getElementById(id);
-  let store;
-  try {
-    store = CardData.createStore(window.localStorage);
-  } catch {
-    $('message').textContent = 'This browser does not allow saving, so the tool cannot run.';
-    return;
-  }
-  // One button per card for the usual next move; every other choice is behind "Edit".
-  const ZONES = {
-    table: { title: 'Table', next: ['Discard', 'discard'] },
-    hand: { title: 'Hand', next: ['Play', 'table'] },
-    hand2: { title: 'Player 2 hand', next: ['Play', 'table'] },
-    discard: { title: 'Discard pile', next: ['Take back', 'hand'] },
-  };
-  const PLACES = { hand: 'Hand', hand2: 'Player 2 hand', table: 'Table', discard: 'Discard pile', deck: 'Top of deck' };
-  let two = false; // is a second player on the screen
-  const el = (tag, text, className) => {
-    const node = document.createElement(tag);
-    if (text !== undefined) node.textContent = text;
-    if (className) node.className = className;
-    return node;
-  };
-  let editing = null; // { at, card, name, text, note, was }: the one card being typed in
-
-  function say(text, action, label = 'Undo') {
-    $('message').textContent = text;
-    $('undo').hidden = !action;
-    $('undo').textContent = label;
-    $('undo').onclick = action || null;
-  }
-  const button = (label, run, className) => {
-    const b = el('button', label, className);
-    b.type = 'button';
-    b.onclick = run;
-    return b;
-  };
-  const close = () => {
-    editing = null;
-    say('');
-    render();
-  };
-  const typed = () => JSON.stringify([editing.name, editing.text, editing.note]) !== editing.was;
-
-  function open(card, at) {
-    editing = { at, card: card.id, name: card.name, text: card.text, note: card.note || '' };
-    editing.was = JSON.stringify([editing.name, editing.text, editing.note]);
-    say('');
-    render();
-  }
-
-  function change(what, done, undo) {
-    const result = store.changeCard(what);
-    if (result.ok) editing = null;
-    render();
-    if (!result.ok) say(result.error);
-    else say(result.same ? '' : done, result.same ? null : undo);
-  }
-
-  // Writes name, text and note; returns why not, or nothing.
-  function write(id, { name, text, note }, before) {
-    if (!name.trim()) return 'A card needs a name. Nothing was changed.';
-    if (note.trim() !== before.note) {
-      const noted = store.setNote({ card: id, note, action: note.trim() ? 'save' : 'clear' });
-      if (!noted.ok) return noted.error;
-    }
-    const result = store.changeCard({ card: id, name, text });
-    return result.ok ? '' : result.error;
-  }
-
-  function save(card) {
-    const before = { name: card.name, text: card.text, note: card.note || '' };
-    if (!typed()) return close();
-    const why = write(card.id, editing, before);
-    if (why) return say(why);
-    const after = { ...before, note: editing.note.trim() };
-    editing = null;
-    render();
-    say('Saved.', () => {
-      const whyNot = write(card.id, before, after);
-      render();
-      say(whyNot || 'Change undone.');
-    });
-  }
-
-  const remove = (card) =>
-    change({ card: card.id, action: 'remove' }, `Removed "${card.name}".`, () =>
-      change({ card: card.id, action: 'unremove' }, `Brought back "${card.name}".`));
-
-  const noteParts = (card) => (card.note ? [el('p', `Note: ${card.note}`, 'note')] : []);
-
-  function editor(card, copies, zone) {
-    const place = (to) => (two && to === 'hand' ? 'Player 1 hand' : PLACES[to]);
-    const form = el('form', undefined, 'edit');
-    const field = (tag, key, label) => {
-      const wrap = el('label', label);
-      const input = el(tag);
-      input.value = editing[key];
-      input.oninput = () => (editing[key] = input.value);
-      wrap.append(input);
-      return wrap;
-    };
-    const submit = el('button', 'Save', 'main');
-    submit.type = 'submit';
-    const first = el('div', undefined, 'row');
-    first.append(submit, button('Cancel', close, 'cancel'));
-    form.append(field('input', 'name', 'Name'), field('textarea', 'text', 'Text'), field('textarea', 'note', 'Note to yourself'));
-    if (copies > 1) form.append(el('small', `Changes all ${copies} copies.`));
-    form.append(first);
-    form.onsubmit = (event) => {
-      event.preventDefault();
-      save(card);
-    };
-    if (zone) {
-      const row = el('div', undefined, 'row');
-      row.append(el('small', 'Move to:'));
-      for (const to of Object.keys(PLACES))
-        if (to !== zone && (two || to !== 'hand2'))
-          row.append(button(place(to), () => {
-            const copy = editing.at;
-            editing = null;
-            move({ action: 'move', copy, to });
-          }));
-      form.append(row);
-    }
-    if (!card.note && card.oldNote)
-      form.append(button('Bring back old note', () => {
-        const done = store.setNote({ card: card.id, action: 'undo' });
-        if (!done.ok) return say(done.error);
-        editing.note = card.oldNote;
-        editing.was = JSON.stringify([card.name, card.text, card.oldNote]);
-        render();
-      }));
-    if (card.history?.length) {
-      const earlier = el('details');
-      earlier.append(el('summary', 'Earlier wordings'));
-      card.history.forEach((old, wording) => {
-        const row = el('div', undefined, 'old');
-        row.append(
-          el('span', `${old.name}. ${old.text}`),
-          button('Use this', () => change({ card: card.id, action: 'restore', wording }, 'Earlier wording is back.', () =>
-            change({ card: card.id, action: 'restore', wording: 0 }, 'Change undone.'))),
-        );
-        earlier.append(row);
-      });
-      form.append(earlier);
-    }
-    form.append(button(copies > 1 ? `Remove card (all ${copies} copies)` : 'Remove card', () => remove(card), 'remove'));
-    return form;
-  }
-
-  function render() {
-    const now = store.getGame();
-    if (!now.ok) return say(now.error);
-    const { cards, zones } = now.game;
-    const byId = new Map(cards.map((c) => [c.id, c]));
-    $('play-empty').hidden = cards.length > 0;
-    $('game').hidden = cards.length === 0;
-    $('deck-count').textContent = `Deck: ${zones.deck.length}`;
-    two = now.game.players === 2;
-    $('players').textContent = two ? 'Back to one player' : 'Add player 2';
-    for (const id of ['draw', 'draw5']) $(id).hidden = two;
-    $('player2').hidden = !two;
-    $('hand-draw').hidden = !two;
-    const copiesOf = (id) => Object.values(zones).flat().filter((k) => k.card === id).length;
-    for (const [zone, { title, next: [label, to] }] of Object.entries(ZONES)) {
-      $(zone + '-title').textContent = `${two && zone === 'hand' ? 'Player 1 hand' : title} (${zones[zone].length})`;
-      $(zone).replaceChildren(
-        ...zones[zone].map((copy) => {
-          const card = byId.get(copy.card);
-          const box = el('article', undefined, 'card');
-          if (editing?.at === copy.id) {
-            box.classList.add('open');
-            box.append(editor(card, copiesOf(card.id), zone));
-            return box;
-          }
-          const buttons = el('div', undefined, 'moves');
-          // A discarded card goes back to the player who had it.
-          const target = zone === 'discard' && two && copy.by === 2 ? 'hand2' : to;
-          const main = button(label, () => move({ action: 'move', copy: copy.id, to: target }));
-          main.className = 'main';
-          buttons.append(main, button('Edit / note', () => open(card, copy.id)));
-          const who = two && zone !== 'hand' && zone !== 'hand2' && copy.by ? [el('small', `Player ${copy.by}`, 'who')] : [];
-          box.append(...who, el('h3', card.name), el('p', card.text), ...noteParts(card), buttons);
-          return box;
-        }),
-      );
-    }
-    $('list-empty').hidden = cards.length > 0;
-    $('list-title').textContent = `Your cards (${cards.length})`;
-    $('list').replaceChildren(
-      ...cards.map((card) => {
-        const copies = copiesOf(card.id);
-        const row = el('li');
-        const at = 'list:' + card.id;
-        if (editing?.at === at) row.append(editor(card, copies));
-        else row.append(el('strong', card.name), el('span', card.text), ...noteParts(card), el('em', `× ${copies}`), button('Edit / note', () => open(card, at)));
-        return row;
-      }),
-    );
-    const kept = store.transferCards({ action: 'earlier' }).list;
-    $('earlier-part').hidden = !kept.length;
-    $('earlier').replaceChildren(
-      ...kept.map((set, index) => {
-        const row = el('li');
-        row.append(el('span', `${set.cards} card${set.cards === 1 ? '' : 's'}, put aside ${new Date(set.when).toLocaleString()}`),
-          button('Bring back', () => swap({ action: 'back', index }, 'The cards from before are back.')));
-        return row;
-      }),
-    );
-    const gone = now.game.removed || [];
-    $('removed-part').hidden = !gone.length;
-    $('removed').replaceChildren(
-      ...gone.map(({ card }) => {
-        const row = el('li');
-        row.append(el('strong', card.name), el('span', card.text),
-          button('Bring back', () => change({ card: card.id, action: 'unremove' }, `Brought back "${card.name}".`)));
-        return row;
-      }),
-    );
-  }
-
-  function move(what) {
-    const done = store.moveCards(what);
-    render();
-    say(done.ok ? '' : done.error);
-  }
-
-  function download(action, name, type) {
-    const done = store.transferCards({ action });
-    if (!done.ok) return say(done.error);
-    const link = el('a');
-    link.href = URL.createObjectURL(new Blob([done.file], { type }));
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    say(`Saved "${name}" to your downloads.`);
-  }
-
-  function swap(what, message) {
-    let done = store.transferCards(what);
-    if (done.full && confirm(done.error)) done = store.transferCards({ ...what, forget: true });
-    if (done.ok) editing = null;
-    render();
-    if (!done.ok) return say(done.error);
-    const kept = store.transferCards({ action: 'earlier' }).list.length;
-    say(message, kept ? () => swap({ action: 'back', index: 0 }, 'The cards from before are back.') : null);
-  }
-
-  // Half-typed words must never be thrown away: while there are some, only Save and Cancel of that card do anything.
-  // One rule here covers every button, also ones added later. An editor that is no longer on screen holds nothing back.
-  const unsaved = () => editing && document.querySelector('form.edit') && typed() && (say('Save or cancel your changes first.'), true);
-  document.addEventListener('click', (event) => {
-    const hit = event.target.closest('button, input[type="file"]');
-    if (!hit || hit.matches('.edit [type="submit"], .edit .cancel') || !unsaved()) return;
-    event.preventDefault();
-    event.stopPropagation();
-  }, true);
-
-  function show(screen) {
-    editing = null;
-    for (const name of ['play', 'cards']) {
-      $(name).hidden = name !== screen;
-      $('show-' + name).setAttribute('aria-current', name === screen ? 'page' : 'false');
-    }
-    say('');
-    render();
-  }
-
-  $('show-play').onclick = () => show('play');
-  $('show-cards').onclick = () => show('cards');
-  $('draw').onclick = () => move({ action: 'draw' });
-  $('draw5').onclick = () => move({ action: 'draw', count: 5 });
-  $('shuffle').onclick = () => move({ action: 'shuffle' });
-  $('restart').onclick = () => confirm('Start over? All cards go back into the deck and are shuffled.') && move({ action: 'restart' });
-  $('draw-1').onclick = () => move({ action: 'draw' });
-  $('draw5-1').onclick = () => move({ action: 'draw', count: 5 });
-  $('draw-2').onclick = () => move({ action: 'draw', player: 2 });
-  $('draw5-2').onclick = () => move({ action: 'draw', count: 5, player: 2 });
-  $('players').onclick = () => {
-    const now = store.getGame();
-    if (!now.ok) return say(now.error);
-    const held = now.game.zones.hand2.length;
-    if (two && held && !confirm(`Player 2's cards (${held}) go back into the deck, and the deck is shuffled. Go on?`)) return;
-    editing = null;
-    move({ action: 'players', count: two ? 1 : 2 });
-  };
-  $('go-add').onclick = () => show('cards');
-  $('add').onsubmit = (event) => {
-    event.preventDefault();
-    const done = store.addCards($('paste').value);
-    if (done.ok) $('paste').value = '';
-    render();
-    if (!done.ok) return say(done.error);
-    say(`Added ${done.added} card${done.added === 1 ? '' : 's'}.`, () => show('play'), 'Play now');
-  };
-  $('backup').onclick = () => download('backup', 'card-game-backup.json', 'application/json');
-  $('export').onclick = () => download('export', 'card-game-cards.csv', 'text/csv');
-  $('load').onchange = async () => {
-    const [picked] = $('load').files;
-    if (!picked) return;
-    // A file dragged onto the button arrives without a click, so the click rule does not see it.
-    if (unsaved()) return void ($('load').value = '');
-    const file = await picked.text();
-    $('load').value = '';
-    swap({ action: 'load', file }, 'Backup loaded.');
-  };
-  window.addEventListener('storage', () => editing || render());
-  show('play');
-})();
-</script>
+    </div>
+  </section>
+  <section id="print">
+    <div class="print-columns">
+      <div class="panel">
+        <h2>Print your deck</h2>
+        <label>Paper <select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+        <ol><li>Print the test page and measure it with a ruler.</li><li>In the print window choose "Save as PDF", or your printer.</li>
+          <li>Set the size to <strong>100%</strong> or "Actual size", never "Fit to page".</li></ol>
+        <p><button id="print-cards" class="primary">Save the cards as PDF</button> <button id="print-test">Print the test page</button></p>
+        <p class="phone-only warnings">A phone's print window may change the size. For exact cards, save a backup file on the Deck page and load it on a computer.</p>
+        <p id="ready"></p>
+        <ul id="warnings" class="warnings"></ul>
+        <p class="hint">The last sheet is the card back. Print it on the other side of your card sheets.</p>
+      </div>
+      <div id="sheet-preview"></div>
+    </div>
+  </section>
+  <section id="order">
+    <div class="panel narrow">
+      <h2>Order from a print shop</h2>
+      <p class="notice">Nothing is ordered. This page is a stand-in.</p>
+      <p>Later, this could be where you order your deck printed and sent to you. For now, save the PDF on the Print page and take it to any print shop.</p>
+      <p><a href="#deck">Back to the deck</a></p>
+    </div>
+  </section>
+</main>
+<div id="print-cards-area" class="paper"></div>
+<div id="print-test-area" class="paper">
+  <div class="sheet">
+    <div class="test">
+      <h2>Deckpress test page</h2>
+      <p>Print at 100% or "Actual size", not "Fit to page".</p>
+      <div class="test-card">This box is 63 mm wide and 88 mm high.</div>
+      <div class="ruler"></div>
+      <p>The line above is 100 mm long.</p>
+    </div>
+  </div>
+</div>
+<div id="measure" aria-hidden="true"></div>
+<script src="app/cards.js"></script>
+<script src="app/icons.js"></script>
+<script src="app/paste.js"></script>
+<script src="app/data.js"></script>
+<script src="app/view.js"></script>
+<script src="app/pickers.js"></script>
+<script src="app/example.js"></script>
+<script src="app/main.js"></script>
 </body>
 </html>
