@@ -1,0 +1,45 @@
+body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 960px; padding: 16px; color: #222; background: #fafaf7; }
+header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+h1 { font-size: 1.3rem; }
+h2 { font-size: 1rem; margin: 20px 0 8px; }
+button { font: inherit; padding: 5px 12px; border: 1px solid #888; border-radius: 6px; background: #fff; cursor: pointer; }
+button[aria-current="page"] { background: #222; color: #fff; }
+[hidden] { display: none !important; }
+#message { min-height: 1.4em; color: #8a3b00; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.zone { display: flex; flex-wrap: wrap; gap: 10px; min-height: 40px; padding: 10px; border: 1px dashed #bbb; border-radius: 8px; }
+.card { width: 180px; min-height: 190px; display: flex; flex-direction: column; padding: 10px; border: 1px solid #555; border-radius: 10px; background: #fff; overflow-wrap: anywhere; }
+.card h3 { font-size: 1rem; margin: 0 0 6px; }
+.card p { flex: 1; margin: 0; white-space: pre-wrap; font-size: 0.9rem; }
+.moves { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.moves button { flex: 1 0 auto; font-size: 0.85rem; padding: 5px 7px; white-space: nowrap; }
+textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 6px 0; padding: 8px; }
+#earlier button { font-size: 0.75rem; }
+#list, #removed, #earlier { list-style: none; padding: 0; }
+#list li, #removed li, #earlier li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
+#list span, #removed span, #earlier span { flex: 1; }
+.edit label { display: block; font-size: 0.8rem; }
+.edit input, .edit textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 2px 0 6px; padding: 4px; }
+.edit textarea { min-height: 52px; }
+.edit button, #list button { font-size: 0.85rem; padding: 3px 9px; }
+.old { font-size: 0.75rem; border-top: 1px solid #ddd; margin-top: 6px; padding-top: 4px; }
+.old span { display: block; }
+#list li .edit { flex: 1; }
+.card p.note, #list .note { background: #fff3bf; border-radius: 4px; padding: 3px 6px; margin: 6px 0 0; font-size: 0.8rem; white-space: pre-wrap; }
+#list .note { margin: 0; max-width: 260px; }
+button.main { background: #222; border-color: #222; color: #fff; }
+.status { position: sticky; top: 0; background: #fafaf7; padding: 6px 0; margin: 4px 0; min-height: 34px; z-index: 1; }
+.zone:empty::before { content: attr(data-hint); color: #777; font-size: 0.85rem; align-self: center; }
+.card.open { width: 260px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; }
+.edit small { display: block; color: #555; }
+.row small { display: inline; }
+.edit details { font-size: 0.8rem; margin: 6px 0; }
+.edit button.remove { display: block; margin-top: 16px; color: #8a1f00; border-color: #8a1f00; }
+code { background: #eee; padding: 0 4px; border-radius: 3px; }
+.card p.note { flex: none; }
+.hand-bar { margin: 20px 0 8px; }
+.hand-bar h2 { margin: 0 8px 0 0; }
+.card small.who { align-self: flex-start; background: #222; color: #fff; border-radius: 4px; padding: 0 6px; margin-bottom: 6px; font-size: 0.75rem; }
+/* An empty message bar must not cover cards while scrolling. */
+.status:has(#message:empty) { position: static; }

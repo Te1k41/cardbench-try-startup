@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card game tester</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Card game tester</h1>
+    <nav>
+      <button id="show-play" type="button">Play</button>
+      <button id="show-cards" type="button">My cards</button>
+    </nav>
+  </header>
+  <p class="status"><span id="message" role="status"></span> <button id="undo" type="button" hidden>Undo</button></p>
+
+  <main id="play">
+    <div id="play-empty">
+      <p>Add some cards to start.</p>
+      <button id="go-add" type="button" class="main">Add cards</button>
+    </div>
+    <div id="game">
+      <div class="bar">
+        <strong id="deck-count"></strong>
+        <button id="draw" type="button" class="main">Draw a card</button>
+        <button id="draw5" type="button">Draw 5</button>
+        <button id="shuffle" type="button">Shuffle deck</button>
+        <button id="restart" type="button">Start over</button>
+        <button id="players" type="button">Add player 2</button>
+      </div>
+      <section id="player2">
+        <div class="bar hand-bar"><h2 id="hand2-title"></h2>
+          <button id="draw-2" type="button" class="main">Player 2: draw a card</button>
+          <button id="draw5-2" type="button">Player 2: draw 5</button></div>
+        <div class="zone" id="hand2" data-hint="Draw to take cards into this hand."></div>
+      </section>
+      <section><h2 id="table-title"></h2><div class="zone" id="table" data-hint="Cards you play appear here."></div></section>
+      <section><div class="bar hand-bar"><h2 id="hand-title"></h2>
+        <span id="hand-draw" class="bar"><button id="draw-1" type="button" class="main">Player 1: draw a card</button>
+          <button id="draw5-1" type="button">Player 1: draw 5</button></span></div><div class="zone" id="hand" data-hint="Draw to take cards into your hand."></div></section>
+      <section><h2 id="discard-title"></h2><div class="zone" id="discard" data-hint="Discarded cards appear here."></div></section>
+    </div>
+  </main>
+
+  <main id="cards" hidden>
+    <form id="add">
+      <label for="paste">Type card names, one per line. That is enough to play.<br>
+        Extras are optional. For text and a number of copies, write: <code>Goblin | Deals 1 damage | 3</code><br>
+        You can also paste from a spreadsheet with the columns name, text, copies.</label>
+      <textarea id="paste" rows="6" placeholder="For example: Goblin"></textarea>
+      <button type="submit" class="main">Add cards</button>
+    </form>
+    <h2 id="list-title"></h2>
+    <p id="list-empty">No cards yet.</p>
+    <ul id="list"></ul>
+    <section>
+      <h2>Keep your cards safe</h2>
+      <p>Your cards are saved only in this browser, on this computer. Save a backup now and then.</p>
+      <div class="bar">
+        <button id="backup" type="button">Save backup</button>
+        <button id="export" type="button">Export spreadsheet</button>
+        <label>Load backup <input id="load" type="file" accept=".json,application/json"></label>
+      </div>
+    </section>
+    <section id="earlier-part">
+      <h2>Cards from before a load</h2>
+      <ul id="earlier"></ul>
+    </section>
+    <section id="removed-part">
+      <h2>Removed cards</h2>
+      <ul id="removed"></ul>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
